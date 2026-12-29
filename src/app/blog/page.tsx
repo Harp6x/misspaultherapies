@@ -25,7 +25,7 @@ export default async function BlogPage() {
   const categories = Array.from(
     new Set([
       ...(config.options.blogCategories.length ? config.options.blogCategories : blogCategories),
-      ...blogPosts.map((post) => post.category),
+      ...blogPosts.map((post) => post.category).filter(Boolean),
     ])
   );
   return (
@@ -79,9 +79,11 @@ export default async function BlogPage() {
                 </div>
               )}
               <div className="p-6">
-                <span className="bg-sage/10 text-sage inline-block rounded-full px-3 py-1 text-xs font-medium">
-                  {post.category}
-                </span>
+                {post.category && (
+                  <span className="bg-sage/10 text-sage inline-block rounded-full px-3 py-1 text-xs font-medium">
+                    {post.category}
+                  </span>
+                )}
                 <h2 className="text-brown group-hover:text-sage-dark mt-3 font-serif text-lg font-semibold transition-colors">
                   {post.title}
                 </h2>
@@ -89,7 +91,7 @@ export default async function BlogPage() {
                   {post.description}
                 </p>
                 <div className="text-muted-foreground mt-4 flex items-center justify-between text-xs">
-                  <span>{post.readingTime}</span>
+                  <span>{post.readingTime || ""}</span>
                   <span className="text-sage font-medium">Read article &rarr;</span>
                 </div>
               </div>

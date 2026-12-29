@@ -42,6 +42,16 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const post = await getBlogPostBySlug(slug);
   if (!post) notFound();
 
+  const parsedDate = post.datePublished ? new Date(post.datePublished) : null;
+  const formattedDate =
+    parsedDate && !Number.isNaN(parsedDate.getTime())
+      ? parsedDate.toLocaleDateString("en-IN", {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        })
+      : null;
+
   return (
     <>
       <SEOJsonLd data={blogPostingJsonLd(post)} />
@@ -70,27 +80,31 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         </Link>
 
         <header>
-          <span className="bg-sage/10 text-sage inline-block rounded-full px-3 py-1 text-xs font-medium">
-            {post.category}
-          </span>
+          {post.category && (
+            <span className="bg-sage/10 text-sage inline-block rounded-full px-3 py-1 text-xs font-medium">
+              {post.category}
+            </span>
+          )}
           <h1 className="text-brown mt-4 font-serif text-3xl font-bold sm:text-4xl">
             {post.title}
           </h1>
           <p className="text-muted-foreground mt-4 text-lg leading-relaxed">{post.description}</p>
-          <div className="text-muted-foreground mt-4 flex items-center gap-4 text-sm">
-            <span className="flex items-center gap-1">
-              <Calendar className="h-4 w-4" />
-              {new Date(post.datePublished).toLocaleDateString("en-IN", {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-              })}
-            </span>
-            <span className="flex items-center gap-1">
-              <Clock className="h-4 w-4" />
-              {post.readingTime}
-            </span>
-          </div>
+          {(formattedDate || post.readingTime) && (
+            <div className="text-muted-foreground mt-4 flex items-center gap-4 text-sm">
+              {formattedDate && (
+                <span className="flex items-center gap-1">
+                  <Calendar className="h-4 w-4" />
+                  {formattedDate}
+                </span>
+              )}
+              {post.readingTime && (
+                <span className="flex items-center gap-1">
+                  <Clock className="h-4 w-4" />
+                  {post.readingTime}
+                </span>
+              )}
+            </div>
+          )}
         </header>
 
         {post.coverImage?.asset?.url && (
