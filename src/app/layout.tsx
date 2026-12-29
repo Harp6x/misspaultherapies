@@ -8,6 +8,7 @@ import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { DiscoveryCallBanner } from "@/components/DiscoveryCallBanner";
 import { StickyBookBar } from "@/components/StickyBookBar";
 import { GlobalKitEmbed } from "@/components/GlobalKitEmbed";
+import { SiteChrome } from "@/components/SiteChrome";
 import { WebMcpProvider } from "@/components/WebMcpProvider";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -169,14 +170,21 @@ export default async function RootLayout({
             </noscript>
           </>
         )}
-        <DiscoveryCallBanner config={config} />
-        <Header config={config} pageVisibility={config.pageVisibility} />
-        <main className="flex-1 pb-16 md:pb-0">{children}</main>
-        <Footer config={config} pageVisibility={config.pageVisibility} />
-        <WhatsAppButton config={config} />
-        <StickyBookBar config={config} />
+        <SiteChrome
+          banner={<DiscoveryCallBanner config={config} />}
+          header={<Header config={config} pageVisibility={config.pageVisibility} />}
+          footer={<Footer config={config} pageVisibility={config.pageVisibility} />}
+          floating={
+            <>
+              <WhatsAppButton config={config} />
+              <StickyBookBar config={config} />
+              {showGlobalKit && <GlobalKitEmbed uid={uid} src={scriptUrl} />}
+            </>
+          }
+        >
+          {children}
+        </SiteChrome>
         <WebMcpProvider />
-        {showGlobalKit && <GlobalKitEmbed uid={uid} src={scriptUrl} />}
         <Analytics />
         <SpeedInsights />
       </body>

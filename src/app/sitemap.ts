@@ -27,6 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
     },
     { url: `${base}/book`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.9 },
+    { url: `${base}/go`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.8 },
     { url: `${base}/contact`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.9 },
     ...(siteConfig.pageVisibility.products
       ? [
@@ -148,7 +149,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const blogPages: MetadataRoute.Sitemap = siteConfig.pageVisibility.blog
     ? blogPosts.map((p) => ({
         url: `${base}/blog/${p.slug}`,
-        lastModified: new Date(p.datePublished),
+        lastModified:
+          p.datePublished && !Number.isNaN(new Date(p.datePublished).getTime())
+            ? new Date(p.datePublished)
+            : new Date(),
         changeFrequency: "monthly",
         priority: 0.7,
       }))
